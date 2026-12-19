@@ -1,0 +1,7 @@
+PySide6-Essentials>=6.7.0
+Pillow>=10.0.0
+requests>=2.31.0
+srp>=1.0.22
+websocket-client>=1.6.0
+cryptography>=42.0.0
+certifi>=2024.0.0

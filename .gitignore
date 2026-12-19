@@ -1,0 +1,35 @@
+# iOS packages (never commit IPA files)
+*.ipa
+*.IPA
+*.tipa
+
+# User credentials, certificates, private keys & runtime state
+data/
+accounts.json
+history.json
+ui_prefs.json
+anisette_v3.json
+*.pem
+!core/apple_gsa_ca.pem
+*.key
+*.p12
+*.pfx
+*.cer
+*.csr
+*.mobileprovision
+
+# Local binary kernel (auto-downloaded in source mode; pre-bundled in GitHub Releases)
+bin/*.exe
+bin/*.downloading
+
+# Packaging & Python build artifacts
+build/
+dist/
+release/
+*.spec
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.DS_Store
+Thumbs.db
