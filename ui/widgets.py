@@ -125,6 +125,19 @@ def make_action_icon(kind: str, color: str = "#FFFFFF", size: int = 20) -> QIcon
             chk.lineTo(s * 0.64, s * 0.41)
             p.drawPath(chk)
 
+        elif kind == "lock":
+            lw = max(1.3, s * 0.10)
+            pen = QPen(col, lw, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin)
+            p.setPen(pen)
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            p.drawRoundedRect(QRectF(s * 0.21, s * 0.45, s * 0.58, s * 0.41), s * 0.11, s * 0.11)
+            p.drawArc(QRectF(s * 0.31, s * 0.16, s * 0.38, s * 0.42), 0, 180 * 16)
+            p.drawLine(QPointF(s * 0.31, s * 0.37), QPointF(s * 0.31, s * 0.45))
+            p.drawLine(QPointF(s * 0.69, s * 0.37), QPointF(s * 0.69, s * 0.45))
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(col)
+            p.drawEllipse(QPointF(s * 0.50, s * 0.65), s * 0.065, s * 0.065)
+
         else:
             # select_ipa：圆角安装包框 + 中心导入加号
             lw = max(1.5, s * 0.09)
@@ -142,6 +155,17 @@ def make_action_icon(kind: str, color: str = "#FFFFFF", size: int = 20) -> QIcon
     icon.addPixmap(_render(QColor(color)), QIcon.Mode.Normal)
     icon.addPixmap(_render(QColor(255, 255, 255, 175)), QIcon.Mode.Disabled)
     return icon
+
+
+def make_vector_icon_label(
+    kind: str, color: str, size: int = 13, parent: Optional[QWidget] = None
+) -> QLabel:
+    """生成用于内联文字左侧的 2x HiDPI 透明矢量小图标 QLabel。"""
+    lbl = QLabel(parent)
+    lbl.setFixedSize(size, size)
+    lbl.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
+    lbl.setPixmap(make_action_icon(kind, color, size).pixmap(QSize(size, size)))
+    return lbl
 
 
 class RootGlassPanel(QWidget):

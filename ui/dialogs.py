@@ -28,7 +28,7 @@ from core.account_store import (
     load_account_state,
 )
 from core.signer_engine import AccountLoginWorker, logout_account, switch_account
-from ui.widgets import GlassCard, RootGlassPanel
+from ui.widgets import GlassCard, RootGlassPanel, make_vector_icon_label
 from ui.win_glass import GlassUnderlayManager
 
 
@@ -252,8 +252,16 @@ class AppleLoginDialog(GlassDialog):
         pwd_row.addWidget(self._eye_btn)
         layout.addLayout(pwd_row)
 
-        self._autofill_hint = QLabel("🔒 已自动填入本机 DPAPI 加密保存的密码")
-        self._autofill_hint.setStyleSheet("font-size: 11px; color: #4338CA; font-weight: 600;")
+        self._autofill_hint = QWidget()
+        self._autofill_hint.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
+        af_l = QHBoxLayout(self._autofill_hint)
+        af_l.setContentsMargins(0, 0, 0, 0)
+        af_l.setSpacing(5)
+        af_ico = make_vector_icon_label("lock", "#4338CA", 13)
+        af_txt = QLabel("已自动填入本机 DPAPI 加密保存的密码")
+        af_txt.setStyleSheet("font-size: 11px; color: #4338CA; font-weight: 600;")
+        af_l.addWidget(af_ico, 0, Qt.AlignmentFlag.AlignVCenter)
+        af_l.addWidget(af_txt, 1)
         self._autofill_hint.setVisible(False)
         layout.addWidget(self._autofill_hint)
 
@@ -518,8 +526,18 @@ class AccountManageDialog(GlassDialog):
                 cred_row = QHBoxLayout()
                 cred_row.setSpacing(8)
                 if acc.has_saved_password:
-                    cred_tag = QLabel("🔒 已加密记住密码 · 过期自动免密续期")
+                    cred_tag = QFrame()
                     cred_tag.setObjectName("BadgeSaved")
+                    ct_l = QHBoxLayout(cred_tag)
+                    ct_l.setContentsMargins(8, 2, 8, 2)
+                    ct_l.setSpacing(5)
+                    ct_ico = make_vector_icon_label("lock", "#4338CA", 12)
+                    ct_txt = QLabel("已加密记住密码 · 过期自动免密续期")
+                    ct_txt.setStyleSheet(
+                        "color: #4338CA; font-size: 11px; font-weight: 700; background: transparent; border: none;"
+                    )
+                    ct_l.addWidget(ct_ico, 0, Qt.AlignmentFlag.AlignVCenter)
+                    ct_l.addWidget(ct_txt)
                     cred_row.addWidget(cred_tag)
                     cred_row.addStretch()
                     clear_pwd_btn = QPushButton("清除已存密码")

@@ -61,6 +61,7 @@ from ui.widgets import (
     RootGlassPanel,
     StatusIconBadge,
     make_action_icon,
+    make_vector_icon_label,
 )
 from ui.win_glass import GlassUnderlayManager
 
@@ -241,9 +242,16 @@ class MainWindow(QMainWindow):
         self._acc_value_lbl.setObjectName("StatusPillValue")
         self._acc_sub_lbl = QLabel("首次登录后自动保存凭证")
         self._acc_sub_lbl.setObjectName("StatusPillSub")
+        acc_sub_row = QHBoxLayout()
+        acc_sub_row.setContentsMargins(0, 0, 0, 0)
+        acc_sub_row.setSpacing(4)
+        self._acc_lock_ico = make_vector_icon_label("lock", "#4338CA", 13)
+        self._acc_lock_ico.setVisible(False)
+        acc_sub_row.addWidget(self._acc_lock_ico, 0, Qt.AlignmentFlag.AlignVCenter)
+        acc_sub_row.addWidget(self._acc_sub_lbl, 1)
         acc_text_col.addWidget(acc_title)
         acc_text_col.addWidget(self._acc_value_lbl)
-        acc_text_col.addWidget(self._acc_sub_lbl)
+        acc_text_col.addLayout(acc_sub_row)
         acc_l.addLayout(acc_text_col, 1)
 
         self._acc_btn = QPushButton("登录账号")
@@ -491,12 +499,15 @@ class MainWindow(QMainWindow):
             self._acc_value_lbl.setText(format_account_display(acc.email))
             self._acc_value_lbl.setToolTip(f"{acc.email} (Team: {acc.team_id or '个人团队'})")
             if acc.has_saved_password:
-                self._acc_sub_lbl.setText(f"🔒 已记凭证 · Team {acc.team_id or '-'}")
+                self._acc_lock_ico.setVisible(True)
+                self._acc_sub_lbl.setText(f"已记凭证 · Team {acc.team_id or '-'}")
             else:
+                self._acc_lock_ico.setVisible(False)
                 self._acc_sub_lbl.setText(f"会话有效 · Team {acc.team_id or '-'}")
             self._acc_btn.setText("账号管理")
         else:
             self._acc_badge.set_state("off")
+            self._acc_lock_ico.setVisible(False)
             self._acc_value_lbl.setText("未登录 Apple ID")
             self._acc_sub_lbl.setText("登录后自动保存凭证免重复输入")
             self._acc_btn.setText("登录账号")

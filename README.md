@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="ui/assets/app.ico" width="84" height="84" alt="iOS 极速签发助手 Logo" />
+<img src="docs/icons/logo.svg" width="84" height="84" alt="iOS 极速签发助手 Logo" />
 
 # iOS 极速签发助手 · iOS QuickSigner
 
@@ -22,7 +22,7 @@
 
 ---
 
-## ✨ 开箱即用（推荐 · 免安装封装版）
+## <img src="docs/icons/download.svg" width="22" height="22" align="absmiddle" /> 开箱即用（推荐 · 免安装封装版）
 
 无需配置 Python 环境，直接下载已内置签名内核的 Windows x64 封装包即可使用：
 
@@ -30,11 +30,11 @@
 2. 解压到任意目录，双击运行 **`iOS极速签发助手.exe`**。
 3. 拖入或选择电脑上的 `.ipa` 安装包，点击 **`确认一键下签` / `确认一键续签`**，即可自动通过 USB 安装到 iPhone。
 
-> **开源声明**：本仓库仅托管项目源码、图标与构建脚本，**不包含任何 `.ipa` 安装包或个人登录数据**。
+> **开源声明**：本仓库仅托管项目源码、自绘矢量图标与构建脚本，**不包含任何 `.ipa` 安装包或个人登录数据**。
 
 ---
 
-## 🚀 核心特性
+## <img src="docs/icons/sparkles.svg" width="22" height="22" align="absmiddle" /> 核心特性
 
 - **智能识别「首次下签 / 历史续签」**：根据本地签发记录与 Team ID 自动判断——新包显示 **「确认一键下签」**，已签过的应用显示 **「确认一键续签」** 并固定原有 `Bundle ID`，覆盖安装 **100% 保留应用内聊天、存档与登录数据**。
 - **邮箱 & 中国大陆手机号 Apple ID 全支持**：纯 Python 实现远程 **Anisette v3**（多节点容灾 + `Mac OS X 15.1` 客户端标识兼容，解决 `-23782` 与 `HTTP 503`）+ **GrandSlam SRP-6a** + 受信任设备 / 短信 6 位双重认证。
@@ -45,16 +45,18 @@
 
 ---
 
-## 📋 使用前准备
+## <img src="docs/icons/usb.svg" width="22" height="22" align="absmiddle" /> 使用前准备
 
-1. **安装桌面版 iTunes**：请前往 [Apple 官网](https://www.apple.com/itunes/) 下载桌面版 iTunes（提供 `Apple Mobile Device Service` 驱动，**请勿使用微软商店版**）。
+1. **Apple USB 驱动（`Apple Mobile Device Service`）**：
+   - **已装过 iTunes / Windows 11「Apple 设备」/ 爱思驱动的电脑**：系统已具备该底层服务，**直接运行即可，无需重复安装**。
+   - **全新裸机 Windows**：首次使用需安装苹果官方底层 USB 驱动——可安装 [Apple 官网桌面版 iTunes](https://www.apple.com/itunes/)，或仅提取安装其中的 `AppleMobileDeviceSupport64.msi` 驱动服务即可（无需打开 iTunes 主程序；**切勿使用缺少后台服务的旧微软商店版 iTunes**）。
 2. **USB 连接并信任电脑**：插紧数据线，解锁 iPhone 屏幕并在弹窗中点击 **「信任此电脑」**。
 3. **开启开发者模式（iOS 16+）**：前往手机 **设置 → 隐私与安全性 → 开发者模式** 开启并重启设备。
 4. **免费 Apple ID 限制说明**：每台设备同时最多安装 **3 个** 自签应用，每 7 天最多注册 **10 个** App ID，每次签名有效期为 **7 天**。
 
 ---
 
-## 🛠️ 源码运行与自行封装
+## <img src="docs/icons/terminal.svg" width="22" height="22" align="absmiddle" /> 源码运行与自行封装
 
 ### 源码运行
 ```bash
@@ -74,7 +76,7 @@ python packaging/build_release.py
 
 ---
 
-## 📁 项目结构
+## <img src="docs/icons/folder.svg" width="22" height="22" align="absmiddle" /> 项目结构
 
 ```text
 ├── app.py                  # 桌面程序入口
@@ -96,23 +98,25 @@ python packaging/build_release.py
 │   ├── main_window.py      # 主窗口与折叠式进度抽屉
 │   ├── theme.py            # 凸面玻璃胶囊 QSS 样式表
 │   └── assets/             # app.ico 与矢量 UI 资源
+├── docs/
+│   ├── icons/              # 自绘矢量 SVG 图标集
+│   └── preview.png         # 脱敏界面预览图
 ├── packaging/
 │   └── build_release.py    # PyInstaller 一键打包与 zip 发布脚本
-├── docs/preview.png        # 脱敏界面预览图
 ├── requirements.txt
 └── LICENSE                 # MIT 开源协议
 ```
 
 ---
 
-## 🔒 隐私与安全说明
+## <img src="docs/icons/shield.svg" width="22" height="22" align="absmiddle" /> 隐私与安全说明
 
 - 所有账号会话、DPAPI 加密密码、开发证书与私钥、签发历史均**仅存储在本地 `data/` 目录**（封装版位于 `iOS极速签发助手.exe` 同级 `data/`），绝不会上传至任何第三方服务器。
 - 本项目的 `.gitignore` 与构建脚本均已严格排除 `*.ipa`、`*.tipa`、`data/`、`*.mobileprovision` 与私钥文件。
 
 ---
 
-## 🙏 致谢与协议
+## <img src="docs/icons/heart.svg" width="22" height="22" align="absmiddle" /> 致谢与协议
 
 - 底层离线签名与 USB 装机内核基于开源项目 **[claration/impactor (`plumesign`)](https://github.com/claration/impactor)**，感谢原作者的出色贡献。
 - 本项目基于 **[MIT License](LICENSE)** 开源发布。仅供个人学习与合法自签测试使用。
