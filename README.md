@@ -41,6 +41,7 @@
 - **Windows DPAPI 本机加密记住凭证**：首次登录勾选记住凭证后，密码通过 Windows **DPAPI** 绑定当前系统账户加密保存（磁盘无明文），会话过期自动静默刷新免重输密码。
 - **iOS 18 Liquid Glass 液态玻璃界面**：多层菲涅尔折射玻璃卡片、方向性高光倒角、`LiquidPrimaryButton` 蓝宝石液态按钮、零边界五次平滑阶跃羽化外框 + 卡片级 DWM Acrylic 实时高斯模糊，登录/账号管理/2FA 弹窗全系毛玻璃风格。
 - **极简交互体验**：进度条默认折叠收起，点击签发后平滑展开四步连线节点与进度条；底部自带 **7 天有效期管家** 一键续签；内置 **Apple CgBI PNG 解码器** 与 Flutter 自适应图标合成回退。
+- **底部折叠式苹果小工具（默认纯图标）**：主窗口左下角常驻 3 个精简液态玻璃小图标，平时收起不占空间；点开后展开 **设备硬件体检**（屏幕 / 处理器 / 内存 / 固态 / 电池健康度 / 循环次数 / 保修线索与官网跳转）、**自签应用 3 槽位检测** 与 **电源控制 / 硬件标识一键复制**。
 - **USB 驱动自检与一键独立安装**：自动检测 `Apple Mobile Device Service` 运行状态；若未启动支持一键提权启动，若未安装可直接在「iPhone 连接状态」卡片内点击 **「安装驱动」** 自动下载并部署官方独立 `AppleMobileDeviceSupport64.msi`（无需安装完整 iTunes）。
 
 ---
@@ -91,10 +92,12 @@ python packaging/build_release.py
 │   ├── ipa_parser.py       # IPA 元数据与 Apple CgBI 图标解码
 │   ├── usbmux.py           # usbmuxd 设备发现与驱动服务提权启动
 │   ├── driver_installer.py # 官方独立 USB 驱动并发下载、提取与静默安装
+│   ├── apple_device_tools.py # 设备硬件体检、电池/循环、自签槽位与电源控制
 │   └── signer_engine.py    # 后台登录与 plumesign 离线重签安装引擎
 ├── ui/
 │   ├── win_glass.py        # DWM Acrylic 与卡片级实时模糊垫层管理
 │   ├── widgets.py          # Liquid Glass 卡片、羽化底板、液态按钮与矢量图标
+│   ├── toolbox_widgets.py  # 底部纯图标苹果小工具栏与折叠式工具抽屉
 │   ├── dialogs.py          # 毛玻璃账号管理、Apple 登录与 2FA 弹窗
 │   ├── main_window.py      # 主窗口与折叠式进度抽屉
 │   ├── theme.py            # 凸面玻璃胶囊 QSS 样式表

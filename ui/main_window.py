@@ -52,6 +52,7 @@ from ui.dialogs import (
     Quick2FADialog,
     format_account_display,
 )
+from ui.toolbox_widgets import AppleToolboxBar, AppleToolboxDrawer
 from ui.widgets import (
     BrandLogoWidget,
     ConnectedStepper,
@@ -74,7 +75,7 @@ class MainWindow(QMainWindow):
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.Window)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
         self.setMinimumSize(796, 608)
-        self.resize(844, 668)
+        self.resize(844, 686)
 
         self._glass_applied = False
         self._prefer_composition_glass = prefer_composition_glass
@@ -85,6 +86,7 @@ class MainWindow(QMainWindow):
         self._amds_status: str = "UNKNOWN"
         self._worker: Optional[RenewWorker] = None
         self._driver_worker: Optional[DriverInstallWorker] = None
+        self._compact_height_before_toolbox: Optional[int] = None
         self._prefs = load_ui_prefs()
 
         self._build_ui()
@@ -130,8 +132,8 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(self._root_panel)
 
         main_layout = QVBoxLayout(self._root_panel)
-        main_layout.setContentsMargins(32, 26, 32, 20)
-        main_layout.setSpacing(11)
+        main_layout.setContentsMargins(32, 24, 32, 16)
+        main_layout.setSpacing(10)
 
         # ── 顶部品牌毛玻璃卡片 + 无边框窗口按钮 ──
         self._header_card = GlassCard(radius=18.0, alpha_top=118, alpha_bottom=84)
@@ -206,6 +208,7 @@ class MainWindow(QMainWindow):
         self._dev_combo = QComboBox()
         self._dev_combo.setVisible(False)
         self._dev_combo.setMinimumWidth(180)
+        self._dev_combo.currentIndexChanged.connect(self._on_selected_device_changed)
         dev_text_col.addWidget(dev_title)
         dev_text_col.addWidget(self._dev_status_lbl)
         dev_text_col.addWidget(self._dev_combo)
@@ -387,13 +390,25 @@ class MainWindow(QMainWindow):
 
         main_layout.addWidget(hist_card, 1)
 
-        # 右下角透明缩放手柄
+        # ── 底部折叠式苹果小工具抽屉（默认隐藏，点击下方小图标才展开） ──
+        self._toolbox_drawer = AppleToolboxDrawer(
+            device_udid_provider=self._selected_device_udid,
+            parent=self._root_panel,
+        )
+        self._toolbox_drawer.collapse_requested.connect(self._collapse_toolbox)
+        main_layout.addWidget(self._toolbox_drawer)
+
+        # 底部纯图标工具栏 + 右下角透明缩放手柄
         grip_row = QHBoxLayout()
-        grip_row.setContentsMargins(0, 0, 0, 0)
+        grip_row.setContentsMargins(2, 2, 0, 0)
+        grip_row.setSpacing(8)
+        self._toolbox_bar = AppleToolboxBar(self._root_panel)
+        self._toolbox_bar.tool_toggled.connect(self._on_toolbox_toggled)
+        grip_row.addWidget(self._toolbox_bar, 0, Qt.AlignmentFlag.AlignVCenter)
         grip_row.addStretch()
         size_grip = QSizeGrip(self._root_panel)
         size_grip.setFixedSize(16, 16)
-        grip_row.addWidget(size_grip)
+        grip_row.addWidget(size_grip, 0, Qt.AlignmentFlag.AlignBottom)
         main_layout.addLayout(grip_row)
 
         # 仅给每张顶层毛玻璃卡片垫上真实 DWM Acrylic 模糊垫层（内缩 4px 彻底藏于圆角内），外窗保持纯羽化零边界
@@ -479,6 +494,34 @@ class MainWindow(QMainWindow):
                     self._dev_status_lbl.setVisible(False)
                     self._dev_combo.setVisible(True)
                     self._dev_sub_lbl.setText(f"检测到 {len(devices)} 台设备，请在下拉选择")
+        if hasattr(self, "_toolbox_drawer"):
+            self._toolbox_drawer.on_connected_device_changed(self._selected_device_udid())
+
+    def _on_selected_device_changed(self) -> None:
+        if hasattr(self, "_toolbox_drawer"):
+            self._toolbox_drawer.on_connected_device_changed(self._selected_device_udid())
+
+    def _on_toolbox_toggled(self, tool_key: str) -> None:
+        if not tool_key:
+            self._collapse_toolbox()
+            return
+        if not self._toolbox_drawer.isVisible():
+            self._compact_height_before_toolbox = self.height()
+        self._toolbox_drawer.show_tool(tool_key)
+        self._sync_window_height_for_drawer()
+
+    def _collapse_toolbox(self) -> None:
+        self._toolbox_bar.clear_active()
+        if not self._toolbox_drawer.isVisible():
+            return
+        self._toolbox_drawer.show_tool("")
+        if self._compact_height_before_toolbox is not None and not self._progress_drawer.isVisible():
+            target_h = max(self.minimumHeight(), self._compact_height_before_toolbox)
+            self._compact_height_before_toolbox = None
+            self.centralWidget().layout().activate()
+            min_needed = self.centralWidget().layout().totalMinimumSize().height()
+            self.resize(self.width(), max(target_h, min_needed))
+        self._underlay_mgr.schedule_sync()
 
     def _selected_device_udid(self) -> Optional[str]:
         if not self._devices:
@@ -943,4 +986,6 @@ class MainWindow(QMainWindow):
                 return
             self._driver_worker.cancel()
             self._driver_worker.wait(2000)
+        if hasattr(self, "_toolbox_drawer"):
+            self._toolbox_drawer.shutdown_workers()
         super().closeEvent(event)
