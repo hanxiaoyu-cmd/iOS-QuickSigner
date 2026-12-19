@@ -37,6 +37,7 @@ from core.account_store import (
     resolve_target_bundle_id,
     save_ui_prefs,
 )
+from core.driver_installer import DriverInstallWorker
 from core.ipa_parser import IpaInfo, parse_ipa
 from core.signer_engine import RenewWorker
 from core.usbmux import (
@@ -83,6 +84,7 @@ class MainWindow(QMainWindow):
         self._devices: list[IosDevice] = []
         self._amds_status: str = "UNKNOWN"
         self._worker: Optional[RenewWorker] = None
+        self._driver_worker: Optional[DriverInstallWorker] = None
         self._prefs = load_ui_prefs()
 
         self._build_ui()
@@ -214,13 +216,14 @@ class MainWindow(QMainWindow):
         self._start_amds_btn.setObjectName("WarningButton")
         self._start_amds_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self._start_amds_btn.setVisible(False)
-        self._start_amds_btn.clicked.connect(self._on_start_amds)
+        self._start_amds_btn.clicked.connect(self._on_amds_action_clicked)
         dev_l.addWidget(self._start_amds_btn)
 
         refresh_dev_btn = QPushButton("刷新")
         refresh_dev_btn.setObjectName("PillActionButton")
         refresh_dev_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         refresh_dev_btn.clicked.connect(self._refresh_devices)
+        self._refresh_dev_btn = refresh_dev_btn
         dev_l.addWidget(refresh_dev_btn)
 
         # Apple ID 状态卡
@@ -408,21 +411,27 @@ class MainWindow(QMainWindow):
 
     # ── 状态更新 ──
     def _on_poll_tick(self) -> None:
-        if self._worker and self._worker.isRunning():
+        if (self._worker and self._worker.isRunning()) or (
+            self._driver_worker and self._driver_worker.isRunning()
+        ):
             return
         self._refresh_devices(silent=True)
 
     def _refresh_devices(self, silent: bool = False) -> None:
+        if self._driver_worker and self._driver_worker.isRunning():
+            return
         amds = check_amds_service()
         self._amds_status = amds["status"]
 
         if self._amds_status == "NOT_INSTALLED":
             self._dev_badge.set_state("off")
             self._dev_status_lbl.setText("未安装 Apple 驱动")
-            self._dev_sub_lbl.setText("需安装官网桌面版 iTunes")
+            self._dev_sub_lbl.setText("点右侧“安装驱动”自动部署官方驱动")
             self._dev_status_lbl.setVisible(True)
             self._dev_combo.setVisible(False)
-            self._start_amds_btn.setVisible(False)
+            self._start_amds_btn.setText("安装驱动")
+            self._start_amds_btn.setEnabled(True)
+            self._start_amds_btn.setVisible(True)
             self._devices = []
         elif self._amds_status == "STOPPED":
             self._dev_badge.set_state("warn")
@@ -430,6 +439,8 @@ class MainWindow(QMainWindow):
             self._dev_sub_lbl.setText("点右侧“启动驱动”开启识别")
             self._dev_status_lbl.setVisible(True)
             self._dev_combo.setVisible(False)
+            self._start_amds_btn.setText("启动驱动")
+            self._start_amds_btn.setEnabled(True)
             self._start_amds_btn.setVisible(True)
             self._devices = []
         else:
@@ -476,6 +487,45 @@ class MainWindow(QMainWindow):
             return self._devices[0].udid
         data = self._dev_combo.currentData()
         return str(data) if data else self._devices[0].udid
+
+    def _on_amds_action_clicked(self) -> None:
+        if self._amds_status == "NOT_INSTALLED":
+            self._install_apple_driver()
+        else:
+            self._on_start_amds()
+
+    def _install_apple_driver(self) -> None:
+        if self._driver_worker and self._driver_worker.isRunning():
+            return
+        self._dev_badge.set_state("warn")
+        self._dev_status_lbl.setText("正在部署 Apple 驱动")
+        self._dev_sub_lbl.setText("正在连接 Apple 官方服务器...")
+        self._dev_status_lbl.setVisible(True)
+        self._dev_combo.setVisible(False)
+        self._start_amds_btn.setText("安装中...")
+        self._start_amds_btn.setEnabled(False)
+        self._start_amds_btn.setVisible(True)
+        self._refresh_dev_btn.setEnabled(False)
+
+        self._driver_worker = DriverInstallWorker(parent=self)
+        self._driver_worker.progress_signal.connect(self._on_driver_install_progress)
+        self._driver_worker.finished_signal.connect(self._on_driver_install_finished)
+        self._driver_worker.start()
+
+    def _on_driver_install_progress(self, text: str) -> None:
+        self._dev_sub_lbl.setText(text)
+
+    def _on_driver_install_finished(self, ok: bool, message: str) -> None:
+        worker = self._driver_worker
+        self._driver_worker = None
+        if worker is not None:
+            worker.wait(1000)
+            worker.deleteLater()
+        self._start_amds_btn.setEnabled(True)
+        self._refresh_dev_btn.setEnabled(True)
+        self._refresh_devices()
+        if not ok and self._amds_status != "RUNNING":
+            QMessageBox.warning(self, "驱动安装未完成", message)
 
     def _on_start_amds(self) -> None:
         self._start_amds_btn.setEnabled(False)
@@ -739,13 +789,14 @@ class MainWindow(QMainWindow):
         install_mode = True
         self._refresh_devices()
         if self._amds_status == "NOT_INSTALLED":
-            QMessageBox.warning(
+            ret = QMessageBox.question(
                 self,
                 "缺少 Apple 驱动",
-                "未检测到 Apple Mobile Device Service。\n\n"
-                "请前往 Apple 官网下载安装桌面版 iTunes（注意：不要用微软商店版），"
-                "安装后连接 iPhone 并点击“信任此电脑”。",
+                "未检测到 Apple Mobile Device Service 驱动，无法识别 iPhone。\n\n"
+                "是否立即自动下载并安装 Apple 官方独立驱动（无需安装完整 iTunes）？",
             )
+            if ret == QMessageBox.StandardButton.Yes:
+                self._install_apple_driver()
             return
         if self._amds_status == "STOPPED":
             ret = QMessageBox.question(
@@ -881,4 +932,15 @@ class MainWindow(QMainWindow):
                 return
             self._worker.cancel()
             self._worker.wait(2000)
+        if self._driver_worker and self._driver_worker.isRunning():
+            ret = QMessageBox.question(
+                self,
+                "驱动安装中",
+                "当前正在自动下载并安装 Apple 官方驱动，确定要中止并退出吗？",
+            )
+            if ret != QMessageBox.StandardButton.Yes:
+                event.ignore()
+                return
+            self._driver_worker.cancel()
+            self._driver_worker.wait(2000)
         super().closeEvent(event)

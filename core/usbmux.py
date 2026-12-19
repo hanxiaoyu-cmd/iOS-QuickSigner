@@ -72,7 +72,7 @@ def check_amds_service() -> dict:
         if "1060" in upper or "DOES NOT EXIST" in upper or "指定的服务未安装" in out:
             return {
                 "status": "NOT_INSTALLED",
-                "detail": "未安装 Apple Mobile Device Service，请安装官网桌面版 iTunes（非微软商店版）",
+                "detail": "未安装 Apple Mobile Device Service，可点击“安装驱动”一键自动安装官方独立驱动",
             }
         if "RUNNING" in upper:
             return {

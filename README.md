@@ -41,7 +41,7 @@
 - **Windows DPAPI 本机加密记住凭证**：首次登录勾选记住凭证后，密码通过 Windows **DPAPI** 绑定当前系统账户加密保存（磁盘无明文），会话过期自动静默刷新免重输密码。
 - **iOS 18 Liquid Glass 液态玻璃界面**：多层菲涅尔折射玻璃卡片、方向性高光倒角、`LiquidPrimaryButton` 蓝宝石液态按钮、零边界五次平滑阶跃羽化外框 + 卡片级 DWM Acrylic 实时高斯模糊，登录/账号管理/2FA 弹窗全系毛玻璃风格。
 - **极简交互体验**：进度条默认折叠收起，点击签发后平滑展开四步连线节点与进度条；底部自带 **7 天有效期管家** 一键续签；内置 **Apple CgBI PNG 解码器** 与 Flutter 自适应图标合成回退。
-- **USB 驱动自检**：自动检测 `Apple Mobile Device Service` 运行状态，若未启动支持一键提权启动。
+- **USB 驱动自检与一键独立安装**：自动检测 `Apple Mobile Device Service` 运行状态；若未启动支持一键提权启动，若未安装可直接在「iPhone 连接状态」卡片内点击 **「安装驱动」** 自动下载并部署官方独立 `AppleMobileDeviceSupport64.msi`（无需安装完整 iTunes）。
 
 ---
 
@@ -49,7 +49,7 @@
 
 1. **Apple USB 驱动（`Apple Mobile Device Service`）**：
    - **已装过 iTunes / Windows 11「Apple 设备」/ 爱思驱动的电脑**：系统已具备该底层服务，**直接运行即可，无需重复安装**。
-   - **全新裸机 Windows**：首次使用需安装苹果官方底层 USB 驱动——可安装 [Apple 官网桌面版 iTunes](https://www.apple.com/itunes/)，或仅提取安装其中的 `AppleMobileDeviceSupport64.msi` 驱动服务即可（无需打开 iTunes 主程序；**切勿使用缺少后台服务的旧微软商店版 iTunes**）。
+   - **全新裸机 Windows**：无需手动寻找或安装完整 iTunes。程序检测到缺失驱动时，直接在 **「iPhone 连接状态」** 卡片内点击 **「安装驱动」**，即可自动从 Apple 官方服务器并发拉取并提取独立的 `AppleMobileDeviceSupport64.msi` 静默安装并启动服务（期间仅需在 UAC 权限弹窗点一次「是」）。若网络受限，也可手动安装 [Apple 官网桌面版 iTunes](https://www.apple.com/itunes/)（**切勿使用缺少后台服务的旧微软商店版 iTunes**）。
 2. **USB 连接并信任电脑**：插紧数据线，解锁 iPhone 屏幕并在弹窗中点击 **「信任此电脑」**。
 3. **开启开发者模式（iOS 16+）**：前往手机 **设置 → 隐私与安全性 → 开发者模式** 开启并重启设备。
 4. **免费 Apple ID 限制说明**：每台设备同时最多安装 **3 个** 自签应用，每 7 天最多注册 **10 个** App ID，每次签名有效期为 **7 天**。
@@ -90,6 +90,7 @@ python packaging/build_release.py
 │   ├── account_store.py    # 账号、签发历史与下签/续签判定
 │   ├── ipa_parser.py       # IPA 元数据与 Apple CgBI 图标解码
 │   ├── usbmux.py           # usbmuxd 设备发现与驱动服务提权启动
+│   ├── driver_installer.py # 官方独立 USB 驱动并发下载、提取与静默安装
 │   └── signer_engine.py    # 后台登录与 plumesign 离线重签安装引擎
 ├── ui/
 │   ├── win_glass.py        # DWM Acrylic 与卡片级实时模糊垫层管理
